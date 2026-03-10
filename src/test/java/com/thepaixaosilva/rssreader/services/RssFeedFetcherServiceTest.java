@@ -1,8 +1,5 @@
 package com.thepaixaosilva.rssreader.services;
 
-import com.rometools.rome.feed.synd.SyndEntry;
-import com.rometools.rome.feed.synd.SyndFeed;
-import com.thepaixaosilva.rssreader.models.FeedItem;
 import com.thepaixaosilva.rssreader.models.RssFeed;
 import com.thepaixaosilva.rssreader.models.User;
 import com.thepaixaosilva.rssreader.repositories.FeedItemRepository;
@@ -15,14 +12,9 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.net.URL;
-import java.util.Arrays;
 import java.util.Date;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.*;
 
 /**
  * Testes para o serviço de busca de feeds RSS
@@ -94,25 +86,6 @@ class RssFeedFetcherServiceTest {
     }
 
     @Test
-    @DisplayName("Deve salvar apenas novos itens do feed")
-    void shouldSaveOnlyNewFeedItems() {
-        // arrange
-        String guid1 = "existing-guid";
-        String guid2 = "new-guid";
-
-        when(feedItemRepository.existsByGuidAndFeed(guid1, feed)).thenReturn(true);
-        when(feedItemRepository.existsByGuidAndFeed(guid2, feed)).thenReturn(false);
-        when(feedItemRepository.save(any(FeedItem.class))).thenReturn(new FeedItem());
-
-        // O serviço deve verificar cada GUID antes de salvar
-        // e salvar apenas os que não existem
-        
-        // assert
-        verify(feedItemRepository, never()).save(argThat(item -> 
-            item != null && guid1.equals(item.getGuid())));
-    }
-
-    @Test
     @DisplayName("Deve extrair metadados corretos do feed entry")
     void shouldExtractCorrectMetadataFromFeedEntry() {
         // O serviço deve extrair:
@@ -122,7 +95,7 @@ class RssFeedFetcherServiceTest {
         // - author
         // - publishedDate
         // - guid (ou usar link como fallback)
-        
+
         assertTrue(true, "Serviço deve extrair todos os metadados necessários de SyndEntry");
     }
 

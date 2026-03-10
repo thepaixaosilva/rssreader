@@ -104,7 +104,7 @@ class RssFeedServiceTest {
         assertThatThrownBy(() -> rssFeedService.createFeed(1L, createRequest))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("Você já possui este feed");
-        
+
         verify(rssFeedRepository, never()).save(any(RssFeed.class));
     }
 
@@ -120,7 +120,7 @@ class RssFeedServiceTest {
         assertThatThrownBy(() -> rssFeedService.createFeed(1L, createRequest))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("URL de feed inválida");
-        
+
         verify(rssFeedRepository, never()).save(any(RssFeed.class));
     }
 
@@ -182,6 +182,7 @@ class RssFeedServiceTest {
     @DisplayName("Deve atualizar informações do feed")
     void shouldUpdateFeedInformation() {
         // arrange
+        when(userRepository.findById(1L)).thenReturn(Optional.of(user));
         UpdateFeedRequest updateRequest = UpdateFeedRequest.builder()
                 .title("Updated Title")
                 .description("Updated description")
@@ -215,7 +216,7 @@ class RssFeedServiceTest {
         assertThatThrownBy(() -> rssFeedService.updateFeed(1L, 1L, updateRequest))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("Você não tem permissão");
-        
+
         verify(rssFeedRepository, never()).save(any(RssFeed.class));
     }
 
@@ -223,6 +224,7 @@ class RssFeedServiceTest {
     @DisplayName("Deve deletar feed")
     void shouldDeleteFeed() {
         // arrange
+        when(userRepository.findById(1L)).thenReturn(Optional.of(user));
         when(rssFeedRepository.findById(1L)).thenReturn(Optional.of(feed));
         doNothing().when(rssFeedRepository).delete(feed);
 
@@ -246,7 +248,7 @@ class RssFeedServiceTest {
         assertThatThrownBy(() -> rssFeedService.deleteFeed(1L, 1L))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("Você não tem permissão");
-        
+
         verify(rssFeedRepository, never()).delete(any(RssFeed.class));
     }
 
@@ -254,6 +256,7 @@ class RssFeedServiceTest {
     @DisplayName("Deve buscar novos itens do feed")
     void shouldFetchNewFeedItems() {
         // arrange
+        when(userRepository.findById(1L)).thenReturn(Optional.of(user));
         when(rssFeedRepository.findById(1L)).thenReturn(Optional.of(feed));
         doNothing().when(rssFeedFetcherService).fetchAndSaveFeedItems(feed);
 
@@ -269,6 +272,7 @@ class RssFeedServiceTest {
     @DisplayName("Deve atualizar timestamp de última busca ao refreshar feed")
     void shouldUpdateLastFetchedAtWhenRefreshing() {
         // arrange
+        when(userRepository.findById(1L)).thenReturn(Optional.of(user));
         when(rssFeedRepository.findById(1L)).thenReturn(Optional.of(feed));
         doNothing().when(rssFeedFetcherService).fetchAndSaveFeedItems(feed);
         when(rssFeedRepository.save(any(RssFeed.class))).thenReturn(feed);
@@ -284,6 +288,7 @@ class RssFeedServiceTest {
     @DisplayName("Deve ativar/desativar feed")
     void shouldToggleFeedActiveStatus() {
         // arrange
+        when(userRepository.findById(1L)).thenReturn(Optional.of(user));
         when(rssFeedRepository.findById(1L)).thenReturn(Optional.of(feed));
         when(rssFeedRepository.save(any(RssFeed.class))).thenReturn(feed);
 

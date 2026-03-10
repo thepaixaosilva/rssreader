@@ -1,24 +1,27 @@
 package com.thepaixaosilva.rssreader.controllers;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.thepaixaosilva.rssreader.dto.UpdateUserRequest;
 import com.thepaixaosilva.rssreader.dto.UserResponse;
 import com.thepaixaosilva.rssreader.services.UserService;
+
+import tools.jackson.databind.ObjectMapper;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.DisplayName;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.LocalDateTime;
 
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -34,7 +37,7 @@ class UserControllerTest {
     @Autowired
     private ObjectMapper objectMapper;
 
-    @MockBean
+    @MockitoBean
     private UserService userService;
 
     private UserResponse userResponse;
@@ -64,7 +67,7 @@ class UserControllerTest {
 
         // act & assert
         mockMvc.perform(get("/api/users/me")
-                        .requestAttr("userId", 1L))
+                .requestAttr("userId", 1L))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.username").value("joaosilva"))
@@ -88,9 +91,9 @@ class UserControllerTest {
 
         // act & assert
         mockMvc.perform(put("/api/users/me")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(updateRequest))
-                        .requestAttr("userId", 1L))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(updateRequest))
+                .requestAttr("userId", 1L))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.email").value("novoemail@example.com"));
     }
@@ -106,8 +109,8 @@ class UserControllerTest {
 
         // act & assert
         mockMvc.perform(put("/api/users/me")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(invalidRequest)))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(invalidRequest)))
                 .andExpect(status().isBadRequest());
     }
 
@@ -121,9 +124,9 @@ class UserControllerTest {
 
         // act & assert
         mockMvc.perform(put("/api/users/me")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(updateRequest))
-                        .requestAttr("userId", 1L))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(updateRequest))
+                .requestAttr("userId", 1L))
                 .andExpect(status().isConflict());
     }
 
@@ -137,13 +140,13 @@ class UserControllerTest {
                 .newPassword("novasenha123")
                 .build();
 
-        doNothing().when(userService).updatePassword(anyLong(), any(UpdateUserRequest.class));
+        doReturn(null).when(userService).updatePassword(anyLong(), any(UpdateUserRequest.class));
 
         // act & assert
         mockMvc.perform(put("/api/users/me/password")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(passwordRequest))
-                        .requestAttr("userId", 1L))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(passwordRequest))
+                .requestAttr("userId", 1L))
                 .andExpect(status().isOk());
     }
 
@@ -162,9 +165,9 @@ class UserControllerTest {
 
         // act & assert
         mockMvc.perform(put("/api/users/me/password")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(passwordRequest))
-                        .requestAttr("userId", 1L))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(passwordRequest))
+                .requestAttr("userId", 1L))
                 .andExpect(status().isBadRequest());
     }
 
@@ -180,8 +183,8 @@ class UserControllerTest {
 
         // act & assert
         mockMvc.perform(put("/api/users/me/password")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(passwordRequest)))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(passwordRequest)))
                 .andExpect(status().isBadRequest());
     }
 
@@ -194,7 +197,7 @@ class UserControllerTest {
 
         // act & assert
         mockMvc.perform(delete("/api/users/me")
-                        .requestAttr("userId", 1L))
+                .requestAttr("userId", 1L))
                 .andExpect(status().isNoContent());
     }
 

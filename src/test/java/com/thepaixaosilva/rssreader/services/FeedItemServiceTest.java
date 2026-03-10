@@ -267,7 +267,7 @@ class FeedItemServiceTest {
         assertThatThrownBy(() -> feedItemService.markAsRead(1L, 1L))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("Você não tem permissão");
-        
+
         verify(feedItemRepository, never()).save(any(FeedItem.class));
     }
 

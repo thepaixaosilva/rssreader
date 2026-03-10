@@ -18,13 +18,8 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
-/**
- * Testes para o serviço de usuário
- * Implementar o UserService que deve passar nesses testes
- */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("UserService Tests")
 class UserServiceTest {
@@ -116,7 +111,6 @@ class UserServiceTest {
                 .build();
 
         when(userRepository.findById(1L)).thenReturn(Optional.of(user));
-        when(userRepository.existsByEmail("novoemail@example.com")).thenReturn(false);
         when(userRepository.save(any(User.class))).thenReturn(user);
 
         // act
@@ -136,9 +130,6 @@ class UserServiceTest {
 
         when(userRepository.findById(1L)).thenReturn(Optional.of(user));
         when(userRepository.existsByEmail("existente@example.com")).thenReturn(true);
-        
-        User existingUser = User.builder().id(2L).email("existente@example.com").build();
-        when(userRepository.findByEmail("existente@example.com")).thenReturn(Optional.of(existingUser));
 
         // act & assert
         assertThatThrownBy(() -> userService.updateUser(1L, request))
@@ -184,7 +175,7 @@ class UserServiceTest {
         assertThatThrownBy(() -> userService.updatePassword(1L, request))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("Senha atual incorreta");
-        
+
         verify(userRepository, never()).save(any(User.class));
     }
 

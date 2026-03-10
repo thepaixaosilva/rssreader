@@ -197,8 +197,8 @@ class UserTest {
                 .build();
 
         // assert
-        assertNotNull(user.getRssFeeds(), "User deve ter lista de feeds");
-        assertTrue(user.getRssFeeds().isEmpty(), "Lista de feeds deve estar vazia inicialmente");
+        assertNotNull(user.getFeeds(), "User deve ter lista de feeds");
+        assertTrue(user.getFeeds().isEmpty(), "Lista de feeds deve estar vazia inicialmente");
     }
 
     @Test

@@ -6,13 +6,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.DisplayName;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.LocalDateTime;
@@ -20,6 +20,7 @@ import java.util.Arrays;
 
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -32,7 +33,7 @@ class FeedItemControllerTest {
     @Autowired
     private MockMvc mockMvc;
 
-    @MockBean
+    @MockitoBean
     private FeedItemService feedItemService;
 
     private FeedItemResponse itemResponse;
@@ -69,7 +70,7 @@ class FeedItemControllerTest {
 
         // act & assert
         mockMvc.perform(get("/api/feeds/1/items")
-                        .requestAttr("userId", 1L))
+                .requestAttr("userId", 1L))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$").isArray())
                 .andExpect(jsonPath("$.length()").value(2))
@@ -88,9 +89,9 @@ class FeedItemControllerTest {
 
         // act & assert
         mockMvc.perform(get("/api/feeds/1/items")
-                        .param("page", "0")
-                        .param("size", "10")
-                        .requestAttr("userId", 1L))
+                .param("page", "0")
+                .param("size", "10")
+                .requestAttr("userId", 1L))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content").isArray())
                 .andExpect(jsonPath("$.totalElements").value(1));
@@ -106,7 +107,7 @@ class FeedItemControllerTest {
 
         // act & assert
         mockMvc.perform(get("/api/feeds/1/items/unread")
-                        .requestAttr("userId", 1L))
+                .requestAttr("userId", 1L))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$").isArray())
                 .andExpect(jsonPath("$.length()").value(1))
@@ -124,7 +125,7 @@ class FeedItemControllerTest {
 
         // act & assert
         mockMvc.perform(get("/api/feeds/1/items/favorites")
-                        .requestAttr("userId", 1L))
+                .requestAttr("userId", 1L))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$").isArray())
                 .andExpect(jsonPath("$.length()").value(1))
@@ -136,11 +137,11 @@ class FeedItemControllerTest {
     @DisplayName("PATCH /api/items/{id}/read - Deve marcar item como lido")
     void shouldMarkItemAsRead() throws Exception {
         // arrange
-        doNothing().when(feedItemService).markAsRead(anyLong(), anyLong());
+        doReturn(null).when(feedItemService).markAsRead(anyLong(), anyLong());
 
         // act & assert
         mockMvc.perform(patch("/api/items/1/read")
-                        .requestAttr("userId", 1L))
+                .requestAttr("userId", 1L))
                 .andExpect(status().isOk());
     }
 
@@ -149,11 +150,11 @@ class FeedItemControllerTest {
     @DisplayName("PATCH /api/items/{id}/unread - Deve marcar item como não lido")
     void shouldMarkItemAsUnread() throws Exception {
         // arrange
-        doNothing().when(feedItemService).markAsUnread(anyLong(), anyLong());
+        doReturn(null).when(feedItemService).markAsUnread(anyLong(), anyLong());
 
         // act & assert
         mockMvc.perform(patch("/api/items/1/unread")
-                        .requestAttr("userId", 1L))
+                .requestAttr("userId", 1L))
                 .andExpect(status().isOk());
     }
 
@@ -162,11 +163,11 @@ class FeedItemControllerTest {
     @DisplayName("PATCH /api/items/{id}/favorite - Deve alternar item como favorito")
     void shouldToggleItemFavorite() throws Exception {
         // arrange
-        doNothing().when(feedItemService).toggleFavorite(anyLong(), anyLong());
+        doReturn(null).when(feedItemService).toggleFavorite(anyLong(), anyLong());
 
         // act & assert
         mockMvc.perform(patch("/api/items/1/favorite")
-                        .requestAttr("userId", 1L))
+                .requestAttr("userId", 1L))
                 .andExpect(status().isOk());
     }
 
@@ -179,7 +180,7 @@ class FeedItemControllerTest {
 
         // act & assert
         mockMvc.perform(post("/api/feeds/1/items/mark-all-read")
-                        .requestAttr("userId", 1L))
+                .requestAttr("userId", 1L))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.markedCount").value(5));
     }
@@ -193,7 +194,7 @@ class FeedItemControllerTest {
 
         // act & assert
         mockMvc.perform(delete("/api/items/1")
-                        .requestAttr("userId", 1L))
+                .requestAttr("userId", 1L))
                 .andExpect(status().isNoContent());
     }
 
@@ -207,7 +208,7 @@ class FeedItemControllerTest {
 
         // act & assert
         mockMvc.perform(get("/api/items/unread")
-                        .requestAttr("userId", 1L))
+                .requestAttr("userId", 1L))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$").isArray())
                 .andExpect(jsonPath("$.length()").value(1));
@@ -224,7 +225,7 @@ class FeedItemControllerTest {
 
         // act & assert
         mockMvc.perform(get("/api/items/favorites")
-                        .requestAttr("userId", 1L))
+                .requestAttr("userId", 1L))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$").isArray())
                 .andExpect(jsonPath("$.length()").value(1))
@@ -249,7 +250,7 @@ class FeedItemControllerTest {
 
         // act & assert
         mockMvc.perform(patch("/api/items/1/read")
-                        .requestAttr("userId", 1L))
+                .requestAttr("userId", 1L))
                 .andExpect(status().isForbidden());
     }
 }
