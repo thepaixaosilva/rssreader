@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX IF NOT EXISTS uk_rss_feeds_url_user ON rss_feeds (url, user_id);
