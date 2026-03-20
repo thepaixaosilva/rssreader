@@ -2,6 +2,7 @@ package com.thepaixaosilva.rssreader.controllers;
 
 import com.thepaixaosilva.rssreader.dto.FeedItemResponse;
 import com.thepaixaosilva.rssreader.models.User;
+import com.thepaixaosilva.rssreader.security.RateLimited;
 import com.thepaixaosilva.rssreader.services.FeedItemService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.data.domain.Page;
@@ -22,6 +23,7 @@ public class FeedItemController {
     }
 
     @GetMapping("/api/feeds/{feedId}/items")
+    @RateLimited
     public ResponseEntity<?> getFeedItems(
             @PathVariable long feedId,
             @RequestParam(required = false) Integer page,
@@ -40,7 +42,8 @@ public class FeedItemController {
     }
 
     @GetMapping("/api/feeds/{feedId}/items/unread")
-    public ResponseEntity<List<FeedItemResponse>> getUnreadFeedItems(
+    @RateLimited
+    public ResponseEntity<?> getUnreadFeedItems(
             @PathVariable long feedId,
             HttpServletRequest request) {
         Long userId = (Long) request.getAttribute("userId");
@@ -50,7 +53,8 @@ public class FeedItemController {
     }
 
     @GetMapping("/api/feeds/{feedId}/items/favorites")
-    public ResponseEntity<List<FeedItemResponse>> getFavoriteFeedItems(
+    @RateLimited
+    public ResponseEntity<?> getFavoriteFeedItems(
             @PathVariable long feedId,
             HttpServletRequest request) {
         Long userId = (Long) request.getAttribute("userId");
@@ -60,7 +64,8 @@ public class FeedItemController {
     }
 
     @PostMapping("/api/feeds/{feedId}/items/mark-all-read")
-    public ResponseEntity<Map<String, Integer>> markAllAsRead(
+    @RateLimited
+    public ResponseEntity<?> markAllAsRead(
             @PathVariable long feedId,
             HttpServletRequest request) {
         Long userId = (Long) request.getAttribute("userId");
@@ -71,7 +76,8 @@ public class FeedItemController {
     }
 
     @PatchMapping("/api/items/{id}/read")
-    public ResponseEntity<Void> markAsRead(
+    @RateLimited
+    public ResponseEntity<?> markAsRead(
             @PathVariable long id,
             HttpServletRequest request) {
         Long userId = (Long) request.getAttribute("userId");
@@ -82,29 +88,34 @@ public class FeedItemController {
     }
 
     @PatchMapping("/api/items/{id}/unread")
-    public ResponseEntity<Void> markAsUnread(
+    @RateLimited
+    public ResponseEntity<?> markAsUnread(
             @PathVariable long id,
             HttpServletRequest request) {
         Long userId = (Long) request.getAttribute("userId");
         if (userId == null)
             return ResponseEntity.status(401).build();
+
         feedItemService.markAsUnread(userId, id);
         return ResponseEntity.ok().build();
     }
 
     @PatchMapping("/api/items/{id}/favorite")
-    public ResponseEntity<Void> toggleFavorite(
+    @RateLimited
+    public ResponseEntity<?> toggleFavorite(
             @PathVariable long id,
             HttpServletRequest request) {
         Long userId = (Long) request.getAttribute("userId");
         if (userId == null)
             return ResponseEntity.status(401).build();
+
         feedItemService.toggleFavorite(userId, id);
         return ResponseEntity.ok().build();
     }
 
     @DeleteMapping("/api/items/{id}")
-    public ResponseEntity<Void> deleteItem(
+    @RateLimited
+    public ResponseEntity<?> deleteItem(
             @PathVariable long id,
             HttpServletRequest request) {
         Long userId = (Long) request.getAttribute("userId");
@@ -115,7 +126,8 @@ public class FeedItemController {
     }
 
     @GetMapping("/api/items/unread")
-    public ResponseEntity<List<FeedItemResponse>> getAllUnreadItems(HttpServletRequest request) {
+    @RateLimited
+    public ResponseEntity<?> getAllUnreadItems(HttpServletRequest request) {
         Long userId = (Long) request.getAttribute("userId");
         if (userId == null)
             return ResponseEntity.status(401).build();
@@ -124,7 +136,8 @@ public class FeedItemController {
     }
 
     @GetMapping("/api/items/favorites")
-    public ResponseEntity<List<FeedItemResponse>> getAllFavoriteItems(HttpServletRequest request) {
+    @RateLimited
+    public ResponseEntity<?> getAllFavoriteItems(HttpServletRequest request) {
         Long userId = (Long) request.getAttribute("userId");
         if (userId == null)
             return ResponseEntity.status(401).build();
