@@ -1,0 +1,23 @@
+services:
+  rssreader:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: rssreader-app
+    ports:
+      - "${SERVER_PORT}:${SERVER_PORT}"
+    environment:
+      SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL}
+      SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME}
+      SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRATION: ${JWT_EXPIRATION}
+    volumes:
+      - rssreader-data:/app/data
+
+volumes:
+  rssreader-data:
+
+networks:
+  rssreader-network:
+    driver: bridge
